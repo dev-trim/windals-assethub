@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windals AssetHub — Enterprise Fixed Asset Management</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="2.5" fill="#4d8dff" stroke="none"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Windals AssetHub</div>
+          <div class="brand-sub">Fixed asset runtime</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">◫</span><span>Executive dashboard</span>
+        </button>
+        <button class="nav-item" data-view="assets">
+          <span class="nav-icon" aria-hidden="true">▤</span><span>Asset register</span>
+        </button>
+        <button class="nav-item" data-view="depreciation">
+          <span class="nav-icon" aria-hidden="true">₹</span><span>Depreciation engine</span>
+        </button>
+        <button class="nav-item" data-view="maintenance">
+          <span class="nav-icon" aria-hidden="true">⚙</span><span>Maintenance &amp; calibration</span>
+        </button>
+        <button class="nav-item" data-view="transfers">
+          <span class="nav-icon" aria-hidden="true">⇄</span><span>Inter-plant transfers</span>
+        </button>
+        <button class="nav-item" data-view="verification">
+          <span class="nav-icon" aria-hidden="true">✓</span><span>Physical verification</span>
+        </button>
+        <button class="nav-item" data-view="audit">
+          <span class="nav-icon" aria-hidden="true">§</span><span>Audit trail &amp; reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="org-pill">
+          <div class="org-status"><span class="status-dot green"></span> All systems normal.</div>
+          <div class="org-name">Windals Precision Pvt. Ltd.</div>
+          <div class="org-collab">VIT Industry-Academic Project</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input type="text" id="global-search" placeholder="Search asset tag, machine, serial no., custodian..." aria-label="Search assets" />
+          </div>
+          <select id="global-plant-filter" class="select-ctrl" title="Filter by plant" aria-label="Filter by plant">
+            <option value="">All India plants (4)</option>
+          </select>
+        </div>
+
+        <div class="topbar-right">
+          <div class="role-badge-wrap">
+            <span class="role-label">Persona</span>
+            <select id="role-switcher" class="select-ctrl" aria-label="Select active persona">
+              <option value="Plant Admin">Plant Admin</option>
+              <option value="Finance & Accounts">Finance &amp; Accounts</option>
+              <option value="Maintenance Engineer">Maintenance Engineer</option>
+              <option value="Auditor">Statutory Auditor</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="btn-acquire-top">+ Acquire asset</button>
+        </div>
+      </header>
+
+      <main class="content-area" id="view-root">
+        <div class="frame-box">
+          <div class="loading-state">Loading Windals AssetHub...</div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Asset 360 Slide-Over Drawer -->
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+  <aside class="drawer hidden" id="asset-drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-tag" id="drawer-asset-tag">WPPL-XXX</div>
+        <h2 class="drawer-title" id="drawer-asset-name">Asset details</h2>
+      </div>
+      <button class="icon-btn" id="drawer-close" title="Close" aria-label="Close drawer">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Modal -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal" id="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button class="icon-btn" id="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="/linefield.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
