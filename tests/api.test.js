@@ -1,6 +1,6 @@
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { createApp } = require('../server');
+const { createApp } = require('../src/server');
 
 let server;
 let baseUrl;
@@ -16,14 +16,14 @@ async function request(path, options = {}) {
 }
 
 describe('WINDALS ASSETHUB End-to-End Lifecycle API', () => {
-  before((_, done) => {
-    const app = createApp(':memory:');
+  before(async () => {
+    const app = await createApp(':memory:');
     server = app.server;
-    server.listen(0, '127.0.0.1', () => {
+    await new Promise(resolve => server.listen(0, '127.0.0.1', () => {
       const addr = server.address();
       baseUrl = `http://127.0.0.1:${addr.port}`;
-      done();
-    });
+      resolve();
+    }));
   });
 
   after((_, done) => {

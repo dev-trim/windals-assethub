@@ -1,9 +1,9 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { openDatabase } = require('./db/schema');
-const { seedDatabase } = require('./db/seed');
-const { handleApi } = require('./routes/api');
+const { openDatabaseAsync } = require('../db/schema');
+const { seedDatabase } = require('../db/seed');
+const { handleApi } = require('../routes/api');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -15,11 +15,11 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
-function createApp(dbPath) {
-  const db = openDatabase(dbPath);
+async function createApp(dbPath) {
+  const db = await openDatabaseAsync(dbPath);
   seedDatabase(db);
 
-  const publicDir = path.join(__dirname, 'public');
+  const publicDir = path.join(__dirname, '..', 'public');
 
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -52,9 +52,10 @@ function createApp(dbPath) {
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
-  const { server } = createApp();
-  server.listen(port, () => {
-    console.log(`WINDALS ASSETHUB running at http://localhost:${port}`);
+  createApp().then(({ server }) => {
+    server.listen(port, () => {
+      console.log(`WINDALS ASSETHUB running at http://localhost:${port}`);
+    });
   });
 }
 
