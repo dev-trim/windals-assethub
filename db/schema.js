@@ -3,7 +3,10 @@ const path = require('node:path');
 const fs = require('node:fs');
 
 function openDatabase(dbPath) {
-  const resolved = dbPath || path.join(__dirname, '..', 'data', 'windals_assethub.db');
+  const defaultPath = process.env.VERCEL
+    ? path.join('/tmp', 'windals_assethub.db')
+    : path.join(__dirname, '..', 'data', 'windals_assethub.db');
+  const resolved = dbPath || defaultPath;
   const dir = path.dirname(resolved);
   if (resolved !== ':memory:' && !fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
