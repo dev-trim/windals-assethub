@@ -1,20 +1,22 @@
-const { openDatabase } = require('../db/schema');
+const { openDatabaseAsync } = require('../db/schema');
 const { seedDatabase } = require('../db/seed');
 const { handleApi } = require('../routes/api');
 
-let db;
+let dbPromise;
 
-function getDb() {
-  if (!db) {
-    db = openDatabase();
-    seedDatabase(db);
+async function getDb() {
+  if (!dbPromise) {
+    dbPromise = openDatabaseAsync().then(database => {
+      seedDatabase(database);
+      return database;
+    });
   }
-  return db;
+  return dbPromise;
 }
 
 module.exports = async (req, res) => {
   try {
-    const database = getDb();
+    const database = await getDb();
     await handleApi(req, res, database);
   } catch (err) {
     res.statusCode = 500;

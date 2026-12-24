@@ -3,9 +3,6 @@
   "version": "1.0.0",
   "description": "WINDALS ASSETHUB - Enterprise Fixed Asset Management System for Windals Precision Pvt. Ltd. (Industry-Academic Project with VIT)",
   "main": "server.js",
-  "engines": {
-    "node": "22.x"
-  },
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/api.test.js"
@@ -17,5 +14,8 @@
     "windals-precision",
     "vit"
   ],
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "sql.js": "^1.17.0"
+  }
 }

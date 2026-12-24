@@ -1,8 +1,78 @@
-const { DatabaseSync } = require('node:sqlite');
 const path = require('node:path');
 const fs = require('node:fs');
 
+function getNodeSqlite() {
+  try {
+    return require('node:sqlite').DatabaseSync;
+  } catch {
+    return null;
+  }
+}
+
+function wrapSqlJs(sqlDb) {
+  function cleanParams(params) {
+    return params.map(p => (p === undefined ? null : p));
+  }
+
+  return {
+    exec(sql) {
+      sqlDb.run(sql);
+    },
+    prepare(sql) {
+      return {
+        get(...params) {
+          const stmt = sqlDb.prepare(sql);
+          try {
+            if (params.length) stmt.bind(cleanParams(params));
+            if (stmt.step()) {
+              return stmt.getAsObject();
+            }
+            return undefined;
+          } finally {
+            stmt.free();
+          }
+        },
+        all(...params) {
+          const stmt = sqlDb.prepare(sql);
+          const rows = [];
+          try {
+            if (params.length) stmt.bind(cleanParams(params));
+            while (stmt.step()) {
+              rows.push(stmt.getAsObject());
+            }
+            return rows;
+          } finally {
+            stmt.free();
+          }
+        },
+        run(...params) {
+          const stmt = sqlDb.prepare(sql);
+          try {
+            if (params.length) stmt.bind(cleanParams(params));
+            stmt.step();
+          } finally {
+            stmt.free();
+          }
+          const changes = sqlDb.getRowsModified();
+          const rowStmt = sqlDb.prepare('SELECT last_insert_rowid() AS id');
+          let lastInsertRowid = 0;
+          try {
+            if (rowStmt.step()) lastInsertRowid = rowStmt.getAsObject().id;
+          } finally {
+            rowStmt.free();
+          }
+          return { lastInsertRowid, changes };
+        }
+      };
+    }
+  };
+}
+
 function openDatabase(dbPath) {
+  const DatabaseSync = getNodeSqlite();
+  if (!DatabaseSync) {
+    throw new Error('node:sqlite unavailable; use openDatabaseAsync()');
+  }
   const defaultPath = process.env.VERCEL
     ? path.join('/tmp', 'windals_assethub.db')
     : path.join(__dirname, '..', 'data', 'windals_assethub.db');
@@ -14,6 +84,23 @@ function openDatabase(dbPath) {
   const db = new DatabaseSync(resolved);
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec('PRAGMA journal_mode = WAL;');
+  initSchema(db);
+  return db;
+}
+
+async function openDatabaseAsync(dbPath) {
+  const DatabaseSync = getNodeSqlite();
+  if (DatabaseSync) {
+    return openDatabase(dbPath);
+  }
+  const initSqlJs = require('sql.js');
+  const wasmDir = path.dirname(require.resolve('sql.js/dist/sql-wasm.wasm'));
+  const SQL = await initSqlJs({
+    locateFile: file => path.join(wasmDir, file)
+  });
+  const sqlDb = new SQL.Database();
+  const db = wrapSqlJs(sqlDb);
+  db.exec('PRAGMA foreign_keys = ON;');
   initSchema(db);
   return db;
 }
@@ -183,4 +270,4 @@ function initSchema(db) {
   `);
 }
 
-module.exports = { openDatabase, initSchema };
+module.exports = { openDatabase, openDatabaseAsync, initSchema, wrapSqlJs };
